@@ -64,7 +64,10 @@
 
   /* The very first open seeds a labelled demo ledger so nothing looks broken. */
   function seedOnFirstRun() {
-    if (!services.state().firstRun) return null;
+    var state = services.state();
+    if (!state.firstRun) return null;
+    /* Real data with a missing settings row must never be replaced by demo data. */
+    if (state.counts.customers > 0 || state.counts.txns > 0) return null;
     var now = new Date().toISOString();
     return services.replaceData(global.DemoData.build(), { demo: true, createdAt: now, seededAt: now });
   }
@@ -252,6 +255,7 @@
         closeSheet();
         toast('تم تسجيل البيعة — ' + D.formatEGP(result.txn.amount));
         render();
+        window.scrollTo(0, 0);
       });
     });
   }
@@ -296,6 +300,7 @@
         closeSheet();
         toast(result.warning || ('تم تسجيل الدفعة — ' + D.formatEGP(result.txn.amount)), result.warning ? 'warn' : 'ok');
         render();
+        window.scrollTo(0, 0);
       });
     });
   }
@@ -337,6 +342,7 @@
         closeSheet();
         toast('تم تسجيل المصروف — ' + D.formatEGP(result.txn.amount));
         render();
+        window.scrollTo(0, 0);
       });
     });
   }
@@ -721,13 +727,12 @@
         channel.postMessage({ type: 'changed' });
       });
     }
-    services.subscribe(function () { /* keeps a single render path for external events */ });
   }
 
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {
       /* offline support is a bonus, the app works without it */
     });
   }

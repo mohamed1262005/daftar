@@ -29,7 +29,9 @@
     user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6.5 7-6.5s7 2.9 7 6.5"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>',
-    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    edit: '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
   };
 
   function icon(name, cls) {
@@ -58,6 +60,31 @@
     if (balance > 0) return 'عليه ' + D.formatEGP(balance);
     if (balance < 0) return 'له ' + D.formatEGP(-balance);
     return 'الحساب مسدد';
+  }
+
+  /* Arabic counts: 1, 2, 3-10 and 11+ each take a different word. */
+  function plural(count, forms) {
+    var n = Math.abs(Number(count) || 0);
+    if (n === 1) return forms[0];
+    if (n === 2) return forms[1];
+    if (n >= 3 && n <= 10) return forms[2];
+    return forms[3];
+  }
+
+  function debtorLabel(count) {
+    var n = Math.abs(Number(count) || 0);
+    if (n === 1) return 'عميل واحد عليه فلوس';
+    if (n === 2) return 'عميلين عليهم فلوس';
+    if (n >= 3 && n <= 10) return n + ' عملاء عليهم فلوس';
+    return n + ' عميل عليهم فلوس';
+  }
+
+  function debtorsHeading(count) {
+    var n = Math.abs(Number(count) || 0);
+    if (n === 1) return 'فلوسك عند عميل واحد';
+    if (n === 2) return 'فلوسك عند عميلين';
+    if (n >= 3 && n <= 10) return 'فلوسك عند ' + n + ' عملاء';
+    return 'فلوسك عند ' + n + ' عميل';
   }
 
   /* ---------- shared pieces ---------- */
@@ -100,8 +127,12 @@
       ? '<button class="row-del" data-act="delete-txn" data-id="' + esc(txn.id) + '" aria-label="حذف الحركة">' + icon('trash') + '</button>'
       : '';
 
+    var rowIcon = txn.type === 'expense' ? 'minus'
+      : txn.type === 'payment' ? 'wallet'
+        : txn.credit ? 'receipt' : 'plus';
+
     return '<li class="row">' +
-      '<span class="row-ico ' + tone + '">' + (txn.type === 'expense' ? icon('minus') : icon('plus')) + '</span>' +
+      '<span class="row-ico ' + tone + '">' + icon(rowIcon) + '</span>' +
       '<span class="row-main"><b>' + esc(label) + '</b>' +
       (detail.length ? '<small>' + esc(detail.join(' · ')) + '</small>' : '') + '</span>' +
       '<span class="row-side"><span class="amt ' + tone + '">' + sign + D.formatEGP(txn.amount) + '</span>' +
@@ -156,14 +187,14 @@
       '</div>';
 
     var overview = '<div class="grid-2">' +
-      stat('اللي ليك عند الناس', D.formatEGP(state.summary.receivables), debtors.length + ' عميل عليهم فلوس', 'due') +
+      stat('اللي ليك عند الناس', D.formatEGP(state.summary.receivables), debtorLabel(debtors.length), 'due') +
       stat('مبيعات ' + D.monthLabel(month.month), D.formatEGP(month.totals.sales), 'منها آجل ' + D.formatEGP(month.totals.credit)) +
       '</div>';
 
     var debtorsBlock = '';
     if (debtors.length) {
       debtorsBlock = '<section class="card list-card">' +
-        '<div class="card-head"><h2>فلوسك عند ' + debtors.length + ' عميل</h2>' +
+        '<div class="card-head"><h2>' + esc(debtorsHeading(debtors.length)) + '</h2>' +
         '<button class="link" data-act="tab" data-tab="customers">الكل</button></div>' +
         '<ul class="rows">' + debtors.slice(0, 3).map(function (row) {
           var link = D.waLink(row.customer.phone, D.reminderText(state.shop.name, row.customer, row.balance));
@@ -218,7 +249,7 @@
       '<button class="icon-btn" data-act="back" aria-label="رجوع">' + icon('right') + '</button>' +
       '<div class="subhead-title"><h2>' + esc(customer.name) + '</h2>' +
       (customer.phone ? '<span>' + esc(customer.phone) + '</span>' : '<span class="muted">بدون رقم</span>') + '</div>' +
-      '<button class="icon-btn" data-act="edit-customer" data-id="' + esc(customer.id) + '" aria-label="تعديل">' + icon('gear') + '</button>' +
+      '<button class="icon-btn" data-act="edit-customer" data-id="' + esc(customer.id) + '" aria-label="تعديل بيانات العميل">' + icon('edit') + '</button>' +
       '</div>';
 
     var card = '<section class="card balance-card ' + tone + '">' +
@@ -290,7 +321,7 @@
 
     var stats = '<div class="grid-2">' +
       stat('مبيعات الشهر', D.formatEGP(totals.sales), 'كاش ' + D.formatEGP(totals.cashSales)) +
-      stat('مصروفات الشهر', D.formatEGP(totals.expenses), totals.count + ' حركة') +
+      stat('مصروفات الشهر', D.formatEGP(totals.expenses), plural(totals.count, ['حركة واحدة', 'حركتين', totals.count + ' حركات', totals.count + ' حركة'])) +
       stat('صافي الخزنة من الشهر', D.formatEGP(totals.cash), 'كاش + تحصيل − مصروفات', totals.cash < 0 ? 'due' : '') +
       stat('تحصيل ديون', D.formatEGP(totals.payments), 'اللي ليك ' + D.formatEGP(model.state.summary.receivables), 'due') +
       '</div>';

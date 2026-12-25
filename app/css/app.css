@@ -75,7 +75,8 @@ h1, h2, h3 { margin: 0; }
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px 10px;
-  background: linear-gradient(var(--bg) 72%, rgba(245, 242, 234, 0));
+  background: rgba(245, 242, 234, .96);
+  backdrop-filter: blur(10px);
 }
 
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }

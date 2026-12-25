@@ -4,7 +4,7 @@
    refreshed in the background (stale-while-revalidate). */
 'use strict';
 
-var CACHE = 'daftar-v1';
+var CACHE = 'daftar-v2';
 var SHELL = [
   './',
   './index.html',
@@ -18,6 +18,8 @@ var SHELL = [
   './js/views.js',
   './js/app.js',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
   './manifest.webmanifest'
 ];
 

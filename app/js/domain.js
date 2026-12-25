@@ -388,7 +388,7 @@
     var shop = shopName || 'المحل';
     var lines = ['كشف حساب — ' + customer.name, shop, '————————'];
     txns.slice().sort(sortNewest).reverse().forEach(function (t) {
-      var label = t.type === 'payment' ? 'دفعة' : 'بضاعة آجل';
+      var label = t.type === 'payment' ? 'دفعة' : 'آجل';
       lines.push(formatDate(t.date) + ' — ' + label + ': ' + formatEGP(t.amount) + (t.note ? ' (' + t.note + ')' : ''));
     });
     lines.push('————————');
