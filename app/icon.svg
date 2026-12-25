@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="دفتر">
+  <rect width="512" height="512" rx="116" fill="#0d3b2e"/>
+  <path d="M150 118h168a48 48 0 0 1 48 48v230H198a48 48 0 0 1-48-48z" fill="#f4f1ea"/>
+  <path d="M150 348h216" stroke="#c8a24a" stroke-width="16" stroke-linecap="round"/>
+  <path d="M198 118v230" stroke="#0d3b2e" stroke-width="14" stroke-linecap="round" opacity=".18"/>
+  <path d="M216 186h104M216 232h104M216 278h68" stroke="#0d3b2e" stroke-width="14" stroke-linecap="round" opacity=".55"/>
+</svg>

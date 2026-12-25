@@ -1,0 +1,17 @@
+{
+  "name": "دفتر — ديون ومبيعات محلك",
+  "short_name": "دفتر",
+  "description": "سجل ديون ومبيعات للمحلات، يشتغل على الموبايل ومن غير إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f1ea",
+  "theme_color": "#0d3b2e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
